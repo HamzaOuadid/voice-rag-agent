@@ -1,7 +1,6 @@
 """End-to-end orchestrator: caller audio -> STT -> hybrid retrieval ->
-answer synthesis -> TTS, with latency measurement, call persistence, and
-the silence/unintelligible/no-match/call-drop edge cases from the spec's
-section 9.
+answer synthesis -> TTS, with latency measurement, barge-in handling, call
+persistence, and the edge cases from the spec's section 9.
 
 Latency measurement note: `latency_end_of_speech_to_response_ms` is
 measured from the moment STT transcription starts (the closest available
@@ -24,6 +23,7 @@ from pathlib import Path
 
 from voice_rag_agent import stt, tts
 from voice_rag_agent.answer import AnswerProvider, Passage, get_provider
+from voice_rag_agent.bargein import BargeInDetector, BargeInOutcome
 from voice_rag_agent.db import CallLog, CallTurn
 from voice_rag_agent.kb.retrieve import HybridRetriever, load_hybrid_retriever
 from voice_rag_agent.kb.storage import KBIndex
@@ -67,6 +67,7 @@ class TurnResult:
     latency_ms: float
     tts_render_ms: float
     interrupted: bool
+    bargein: BargeInOutcome | None
 
 
 class VoiceAgentPipeline:
@@ -86,6 +87,7 @@ class VoiceAgentPipeline:
         self.provider = provider or get_provider()
         self.audio_out_dir = Path(audio_out_dir) if audio_out_dir else Path(db_path).parent / "audio_out"
         self.audio_out_dir.mkdir(parents=True, exist_ok=True)
+        self.bargein_detector = BargeInDetector(stt_model_size=stt_model_size)
 
     # -- call lifecycle -----------------------------------------------
 
@@ -118,9 +120,16 @@ class VoiceAgentPipeline:
         response_text = self.provider.synthesize(transcript, passages)
         return AnswerResult(response_text=response_text, source_ids=[p.chunk_id for p in passages], audio_stream=None)
 
-    # -- full turn: STT -> RAG -> TTS ------------------------------------
+    # -- full turn: STT -> RAG -> TTS (+ optional barge-in) -------------
 
-    def handle_turn(self, call_id: int, turn_number: int, caller_audio_path: str | Path) -> TurnResult:
+    def handle_turn(
+        self,
+        call_id: int,
+        turn_number: int,
+        caller_audio_path: str | Path,
+        interrupt_audio_path: str | Path | None = None,
+        interrupt_offset_ms: int | None = None,
+    ) -> TurnResult:
         t0 = time.monotonic()
         transcript_result = stt.transcribe(caller_audio_path, model_size=self.stt_model_size)
 
@@ -149,6 +158,7 @@ class VoiceAgentPipeline:
                 latency_ms=latency_ms,
                 tts_render_ms=tts_render_ms,
                 interrupted=False,
+                bargein=None,
             )
 
         answer_result = self.answer(transcript_result.text)
@@ -157,6 +167,16 @@ class VoiceAgentPipeline:
 
         audio_out_path, tts_render_ms = self._synthesize_response(call_id, turn_number, answer_result.response_text)
 
+        interrupted = False
+        bargein_outcome: BargeInOutcome | None = None
+        if interrupt_audio_path is not None:
+            wav = tts.WavAudio.load(audio_out_path)
+            frames = wav.frames()
+            bargein_outcome = self.bargein_detector.run(
+                frames, wav.sample_width, interrupt_audio_path, interrupt_offset_ms
+            )
+            interrupted = bargein_outcome.interrupted
+
         self._persist_turn(
             call_id,
             turn_number,
@@ -164,7 +184,7 @@ class VoiceAgentPipeline:
             answer_result.response_text,
             answer_result.source_ids,
             latency_ms,
-            False,
+            interrupted,
             outcome,
         )
 
@@ -178,7 +198,8 @@ class VoiceAgentPipeline:
             audio_out_path=audio_out_path,
             latency_ms=latency_ms,
             tts_render_ms=tts_render_ms,
-            interrupted=False,
+            interrupted=interrupted,
+            bargein=bargein_outcome,
         )
 
     # -- helpers --------------------------------------------------------

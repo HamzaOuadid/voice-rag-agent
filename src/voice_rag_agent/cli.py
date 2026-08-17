@@ -28,6 +28,8 @@ def call(
     index_dir: Path = typer.Option(Path("var/kb_index"), help="KB index directory (built via `ingest`)"),
     db_path: Path = typer.Option(Path("var/calls.db"), help="SQLite call-log database path"),
     audio_out_dir: Path = typer.Option(Path("var/audio_out"), help="Where synthesized response .wav files go"),
+    interrupt_audio: Path | None = typer.Option(None, help="Optional caller interruption .wav, for a barge-in demo"),
+    interrupt_offset_ms: int = typer.Option(1000, help="Simulated offset (ms into agent playback) the interruption arrives at"),
 ) -> None:
     """Run one full end-to-end call turn from a .wav question file: STT ->
     hybrid retrieval -> answer synthesis -> TTS, printing every stage's
@@ -41,7 +43,13 @@ def call(
     pipeline = VoiceAgentPipeline(kb_index_dir=index_dir, db_path=db_path, audio_out_dir=audio_out_dir)
     call_id = pipeline.start_call()
 
-    result = pipeline.handle_turn(call_id, turn_number=1, caller_audio_path=audio)
+    result = pipeline.handle_turn(
+        call_id,
+        turn_number=1,
+        caller_audio_path=audio,
+        interrupt_audio_path=interrupt_audio,
+        interrupt_offset_ms=interrupt_offset_ms if interrupt_audio else None,
+    )
     pipeline.end_call(call_id, final_status="completed")
 
     typer.echo(f"Call ID: {call_id}")
@@ -52,6 +60,12 @@ def call(
     typer.echo(f"Latency (end-of-speech -> response ready): {result.latency_ms:.1f} ms")
     typer.echo(f"TTS render time (not counted in the latency above): {result.tts_render_ms:.1f} ms")
     typer.echo(f"Response audio written to: {result.audio_out_path}")
+    if interrupt_audio:
+        typer.echo(f"Interrupted: {result.interrupted}")
+        if result.bargein:
+            typer.echo(f"  playback stopped at: {result.bargein.playback_stopped_at_ms} ms")
+            typer.echo(f"  reaction latency: {result.bargein.reaction_latency_ms} ms")
+            typer.echo(f"  false trigger suppressed: {result.bargein.false_trigger_suppressed}")
 
 
 @app.command()

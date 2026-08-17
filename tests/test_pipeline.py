@@ -99,3 +99,25 @@ def test_call_drop_mid_turn_is_a_distinct_logged_outcome(pipeline, question_wav)
         call_row = pipeline.log.get_call(conn, call_id)
     assert call_row["final_status"] == "dropped"
     assert call_row["final_status"] != "completed"
+
+
+def test_barge_in_interrupts_the_answer_within_latency_budget(pipeline, question_wav, interrupt_wav):
+    """User story: "As a caller who interrupts mid-response, the agent
+    stops talking and listens instead of talking over me," exercised
+    through the full pipeline (not just the BargeInDetector unit)."""
+    call_id = pipeline.start_call()
+    result = pipeline.handle_turn(
+        call_id,
+        1,
+        question_wav,
+        interrupt_audio_path=interrupt_wav,
+        interrupt_offset_ms=500,
+    )
+
+    assert result.interrupted is True
+    assert result.bargein is not None
+    assert result.bargein.reaction_latency_ms <= LATENCY_BUDGET_MS
+
+    with pipeline.log.connect() as conn:
+        turns = pipeline.log.get_turns(conn, call_id)
+    assert turns[0].interrupted is True
