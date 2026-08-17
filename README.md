@@ -7,7 +7,7 @@ answer synthesis, text-to-speech, and the barge-in detector — runs fully
 offline against real audio files, with zero API keys required.
 
 Built as project 9 of a 20-project portfolio (`Group B — RAG, Agents &
-MCP`). Spec: `Project_Specs_20/09-voice-agent-backed-by-your-rag-stack.md`.
+MCP`), against the spec `09-voice-agent-backed-by-your-rag-stack.md`.
 
 ## What's genuinely real vs. what's simulated
 
@@ -113,6 +113,7 @@ Requires Python 3.10+. A dedicated virtual environment is strongly
 recommended — see "A note on the environment" below for why.
 
 ```bash
+git clone https://github.com/HamzaOuadid/voice-rag-agent.git
 cd voice-rag-agent
 python -m venv .venv
 ./.venv/Scripts/pip install -e ".[dev,llm]"    # PowerShell/cmd
