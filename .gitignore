@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.db
+*.db-journal
+.coverage
+htmlcov/
+
+# Downloaded whisper model weights (cached under the user's home dir normally,
+# but guard against anyone pointing XDG_CACHE_HOME/whisper here)
+/.cache/
+/models/
+*.pt
+
+# Generated/synthesized audio artifacts from demo runs and tests
+/var/
+/demo_out/
+/tests/tmp/
+*.wav
+!kb_docs/**/*.wav

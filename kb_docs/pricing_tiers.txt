@@ -1,0 +1,21 @@
+Nimbus Cloud Storage — Pricing Tiers
+
+Nimbus offers three plans, billed monthly or annually (annual billing
+saves 20%):
+
+Starter — $9/month. 100 GB storage, 2 connected devices, standard
+email support, 30-day file version history.
+
+Pro — $24/month. 2 TB storage, 10 connected devices, priority live
+chat and phone support, 180-day file version history, and shared team
+folders for up to 5 collaborators.
+
+Business — $59/month per workspace, minimum 3 seats. Unlimited
+storage subject to fair-use limits, unlimited devices, dedicated
+account manager, unlimited version history, SSO/SAML integration, and
+audit logging.
+
+All plans include end-to-end encryption at rest and in transit, and a
+14-day free trial with no credit card required. You can change plans
+at any time from the Billing page; upgrades take effect immediately
+and downgrades take effect at the next billing cycle.

@@ -1,0 +1,20 @@
+Nimbus Cloud Storage — Data Export and Portability
+
+You can export all files from your Nimbus account at any time from
+Settings > Data Export. Exports are packaged as a ZIP archive and a
+download link is emailed to you when the export is ready, which
+usually takes under an hour for accounts under 500 GB and up to 24
+hours for larger accounts.
+
+Export links expire after 7 days for security reasons. If your link
+expires before you download it, simply request a new export.
+
+Business plan customers can also request a bulk export via the API,
+which supports resumable downloads and can be scripted for compliance
+or migration purposes. See the API documentation for the
+`/v1/export/jobs` endpoint.
+
+When you close your Nimbus account, files are retained for 30 days in
+case you change your mind, then permanently deleted. We strongly
+recommend exporting your data before closing an account, since deleted
+files cannot be recovered after the 30-day grace period.

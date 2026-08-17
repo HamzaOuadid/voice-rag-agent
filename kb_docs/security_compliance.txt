@@ -1,0 +1,20 @@
+Nimbus Cloud Storage — Security and Compliance
+
+All files stored in Nimbus are encrypted at rest using AES-256 and in
+transit using TLS 1.2 or higher. Encryption keys are managed by Nimbus
+and rotated automatically every 90 days.
+
+Nimbus is SOC 2 Type II certified; the current audit report is
+available to Business plan customers under NDA by request to
+security@nimbuscloud.example. Nimbus is not currently HIPAA-certified
+and should not be used to store protected health information.
+
+Business plan customers can enable single sign-on (SSO) via SAML 2.0
+with any identity provider that supports the standard, including Okta,
+Azure AD, and Google Workspace. Audit logs record login events, file
+access, sharing changes, and admin actions, retained for 1 year on the
+Business plan.
+
+If you suspect unauthorized access to your account, contact support
+immediately; we can force-terminate all active sessions and require a
+password and 2FA reset before any further access is granted.

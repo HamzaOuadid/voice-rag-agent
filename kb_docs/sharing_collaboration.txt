@@ -1,0 +1,21 @@
+Nimbus Cloud Storage — File Sharing and Collaboration
+
+Any file or folder can be shared via a link from the right-click menu
+or the share icon in the dashboard. Links can be set to "anyone with
+the link," "people in your organization," or restricted to specific
+email addresses, and can optionally require a password and have an
+expiration date.
+
+Starter plan accounts can create share links but cannot restrict them
+to specific collaborators; that requires Pro or Business. Business
+plan admins can disable public "anyone with the link" sharing
+organization-wide from the Admin Console for compliance reasons.
+
+Shared folders sync changes to all collaborators automatically.
+Conflicting edits to the same file create a "conflicted copy" with the
+editor's name and timestamp appended to the filename, rather than
+silently overwriting either version.
+
+You can revoke a share link at any time from the "Manage access" panel
+on the file or folder; revoking a link takes effect immediately and
+does not affect other links to the same item.

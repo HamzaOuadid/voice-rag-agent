@@ -1,0 +1,20 @@
+Nimbus Cloud Storage — Refund and Cancellation Policy
+
+Monthly subscriptions can be canceled at any time from the Billing page
+of the Nimbus dashboard. Cancellation takes effect at the end of the
+current billing cycle; we do not offer prorated refunds for partial
+months on monthly plans.
+
+Annual subscriptions are eligible for a full refund if canceled within
+30 days of the original purchase or renewal date. After 30 days, annual
+plans can still be canceled, but the remaining months are not refunded;
+service continues until the end of the paid annual term.
+
+If you were charged in error, such as a duplicate charge or a charge
+after you canceled, contact billing@nimbuscloud.example with your
+invoice number. Verified billing errors are refunded within 5 to 7
+business days to the original payment method.
+
+We do not offer refunds for storage overage charges, since those
+reflect usage that already occurred. Downgrade your plan before the
+next billing cycle to avoid future overage charges.

@@ -1,0 +1,23 @@
+Nimbus Cloud Storage — Outages and Service Status
+
+Live service status is published at status.nimbuscloud.example, which
+shows current uptime for file sync, the web dashboard, the mobile
+apps, and the API separately, since an issue with one component does
+not necessarily affect the others.
+
+If Nimbus is experiencing a known outage, support agents will confirm
+the incident and provide the status-page link rather than
+troubleshooting your individual account, since individual
+troubleshooting cannot resolve a platform-wide issue. We post updates
+to the status page approximately every 30 minutes during an active
+incident.
+
+Scheduled maintenance windows are announced at least 72 hours in
+advance by email and on the status page, and are scheduled outside
+business hours whenever possible, typically between 2:00 AM and 5:00
+AM Eastern Time on weekends.
+
+If file sync appears stuck but the status page shows all systems
+operational, the most common causes are a local network issue, a
+paused sync client, or a file that exceeds the 5 GB single-file size
+limit.
